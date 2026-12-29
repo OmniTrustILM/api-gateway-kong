@@ -80,7 +80,6 @@ Global values are used to define common parameters for the chart and all its sub
 | global.volumes.ephemeral.custom           | `{}`          | Global custom definition of the ephemeral volume for `custom` type |
 | global.hostName                           | `""`          | Global hostname of the running instance                            |
 | global.keycloak.enabled                   | `false`       | Enables internal Keycloak for authentication                       |
-| global.utils.enabled                      | `false`       | Enables external access to Utils Service                           |
 | global.mcp.enabled                        | `false`       | Enables external access to the MCP server                          |
 | global.messaging.remoteAccess             | `false`       | Enable remote access to messaging service                          |
 | global.initContainers                     | `[]`          | Global init containers                                             |

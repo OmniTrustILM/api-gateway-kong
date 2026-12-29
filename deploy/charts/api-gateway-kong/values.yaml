@@ -23,8 +23,6 @@ global:
     enabled: false
     # client secret must be set if keycloak is enabled
     clientSecret: ""
-  utils:
-    enabled: false
   mcp:
     enabled: false
   messaging:

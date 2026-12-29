@@ -50,6 +50,9 @@ class KongConfigTest(unittest.TestCase):
         self.assertEqual(services['mcp-server-service']['plugins'], [{
             'name': 'request-transformer', 'config': {'remove': {'headers': ['ssl-client-cert']}}}])
 
+    def test_utils_value_left_from_an_earlier_release_adds_no_route(self):
+        self.assertEqual(kong_config({'global': {'utils': {'enabled': True}}}), kong_config({}))
+
 
 if __name__ == '__main__':
     unittest.main()
