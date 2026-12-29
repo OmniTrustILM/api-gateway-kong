@@ -111,18 +111,6 @@ services:
         paths:
           - /mq
   {{- end }}
-  {{- if or .global.utils.enabled }}
-  # Utility services
-  - name: utils-service-service
-    host: utils-service-service
-    port: 8080
-    routes:
-      - name: v1-utils-route
-        strip_path: true
-        preserve_host: true
-        paths:
-          - /utils
-  {{- end }}
   {{- if .global.mcp.enabled }}
   # MCP server and its OAuth discovery paths. The bare discovery path is matched exactly so the metadata of
   # other resources stays with their own services. Streamable HTTP responses are not buffered, and a client
