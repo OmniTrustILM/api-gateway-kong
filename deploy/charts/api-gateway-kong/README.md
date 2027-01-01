@@ -53,7 +53,7 @@ helm upgrade --namespace ilm -f values.yaml ilm-api-gateway-kong oci://hub.omnit
 
 This chart no longer has the values `autoscaling.minReplicas`, `autoscaling.maxReplicas`, `autoscaling.targetCPUUtilizationPercentage` and `config.default`. Nothing read them; remove them from your `values.yaml`.
 
-With `global.messaging.remoteAccess`, the gateway no longer removes `/mq` from the path, because the `messaging-rabbitmq` chart now serves the management interface under `/mq`. Upgrade both charts together.
+With `global.messaging.remoteAccess`, the public address of the RabbitMQ management interface stays `https://<host>/mq`, but the gateway no longer removes `/mq` from the path, because RabbitMQ now handles the prefix itself. Upgrade the `messaging-rabbitmq` chart together with this one.
 
 ### Uninstall
 
