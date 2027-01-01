@@ -64,6 +64,8 @@ services:
         response_buffering: false
         paths:
           - /.well-known/est
+  {{- /* toJson, so that only the boolean false switches the route off, as in a condition of a chart dependency */}}
+  {{- if ne (dig "feAdministrator" "enabled" true .global | toJson) "false" }}
   # Frontend service for the administrator interface
   - name: fe-administrator
     host: {{ .apiGateway.backend.fe.service.name}}
@@ -75,6 +77,7 @@ services:
         strip_path: true
         paths:
           - {{ .apiGateway.backend.fe.service.baseUrl}}
+  {{- end }}
   # OAuth protected resource metadata of the API (RFC 9728), served by Core under /api
   - name: core-protected-resource-metadata
     host: {{ .apiGateway.backend.core.service.name }}
@@ -100,12 +103,18 @@ services:
           - /kc
   {{- end }}
   {{- if or .global.messaging.remoteAccess }}
-  # RabbitMQ management
+  # RabbitMQ management, which RabbitMQ serves under /mq. RabbitMQ redirects / to /mq/, but not the bare /mq,
+  # so the second route sends that one to /.
   - name: messaging-service
     host: messaging-service
     port: 15672
     routes:
       - name: rabbitmq
+        strip_path: false
+        preserve_host: true
+        paths:
+          - /mq/
+      - name: rabbitmq-slash-redirect
         strip_path: true
         preserve_host: true
         paths:
