@@ -18,6 +18,9 @@ global:
       storageClassName: ""
       custom: {}
   hostName: ""
+  feAdministrator:
+    # false removes the route to the Administrator Interface
+    enabled: true
   keycloak:
     # if enabled, it has precedence from OIDC configuration
     enabled: false

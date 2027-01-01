@@ -53,6 +53,8 @@ helm upgrade --namespace ilm -f values.yaml ilm-api-gateway-kong oci://hub.omnit
 
 This chart no longer has the values `autoscaling.minReplicas`, `autoscaling.maxReplicas`, `autoscaling.targetCPUUtilizationPercentage` and `config.default`. Nothing read them; remove them from your `values.yaml`.
 
+With `global.messaging.remoteAccess`, the public address of the RabbitMQ management interface stays `https://<host>/mq`, but the gateway no longer removes `/mq` from the path, because RabbitMQ now handles the prefix itself. Upgrade the `messaging-rabbitmq` chart together with this one.
+
 ### Uninstall
 
 You can use the `helm uninstall` command to uninstall the application:
@@ -81,9 +83,10 @@ Global values are used to define common parameters for the chart and all its sub
 | global.volumes.ephemeral.storageClassName | `""`          | Global ephemeral volume storage class name for `storage` type      |
 | global.volumes.ephemeral.custom           | `{}`          | Global custom definition of the ephemeral volume for `custom` type |
 | global.hostName                           | `""`          | Global hostname of the running instance                            |
+| global.feAdministrator.enabled            | `true`        | `false` removes the route to the Administrator Interface. With `config.custom`, remove the route there |
 | global.keycloak.enabled                   | `false`       | Enables internal Keycloak for authentication                       |
 | global.mcp.enabled                        | `false`       | Enables external access to the MCP server                          |
-| global.messaging.remoteAccess             | `false`       | Enable remote access to messaging service                          |
+| global.messaging.remoteAccess             | `false`       | Enable remote access to the RabbitMQ management interface under `/mq` |
 | global.initContainers                     | `[]`          | Global init containers                                             |
 | global.sidecarContainers                  | `[]`          | Global sidecar containers                                          |
 | global.additionalVolumes                  | `[]`          | Global additional volumes                                          |

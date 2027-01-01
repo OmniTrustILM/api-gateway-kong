@@ -53,6 +53,28 @@ class KongConfigTest(unittest.TestCase):
     def test_utils_value_left_from_an_earlier_release_adds_no_route(self):
         self.assertEqual(kong_config({'global': {'utils': {'enabled': True}}}), kong_config({}))
 
+    def test_administrator_route_follows_the_switch_of_the_ui(self):
+        for ui in ({}, {'feAdministrator': {}}, {'feAdministrator': {'enabled': True}}):
+            with self.subTest(ui=ui):
+                self.assertEqual(kong_config({'global': ui}), kong_config({}))
+        services = kong_config({'global': {'feAdministrator': {'enabled': False}}})['services']
+        self.assertEqual(services, [service for service in kong_config({})['services']
+                                    if service['name'] != 'fe-administrator'])
+
+    def test_switching_the_ui_off_restarts_the_gateway(self):
+        def checksum(values):
+            deployment = object_by_name(render(values), 'Deployment', 'api-gateway-deployment')
+            return deployment['spec']['template']['metadata']['annotations']['checksum/config']
+        self.assertNotEqual(checksum({'global': {'feAdministrator': {'enabled': False}}}), checksum({}))
+
+    def test_rabbitmq_management_keeps_its_prefix(self):
+        self.assertNotIn('messaging-service', [service['name'] for service in kong_config({})['services']])
+        services = {service['name']: service
+                    for service in kong_config({'global': {'messaging': {'remoteAccess': True}}})['services']}
+        self.assertEqual(services['messaging-service']['routes'], [
+            {'name': 'rabbitmq', 'strip_path': False, 'preserve_host': True, 'paths': ['/mq/']},
+            {'name': 'rabbitmq-slash-redirect', 'strip_path': True, 'preserve_host': True, 'paths': ['/mq']}])
+
 
 if __name__ == '__main__':
     unittest.main()
